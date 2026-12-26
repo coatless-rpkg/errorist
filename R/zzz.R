@@ -1,32 +1,28 @@
-# Package Environment
-.errorist_env = new.env()
-.errorist_env$warn_level = 0
+autoload_errorist <- function(is_interactive = interactive()) {
+  autoload <- getOption("errorist.autoload", TRUE)
 
-# Retrieve settings on load
-setup_errorist_environment = function() {
-  .errorist_env$op = options()
-  .errorist_env$warn_level =  getOption("warn", 0)
-}
-
-.onAttach = function(libname, pkgname) {
-
-  autoload_config = getOption("errorist.autoload", TRUE)
-  setup_errorist_environment()
-
-  if(!is.logical(autoload_config)) {
-
-    packageStartupMessage("Incorrect configuration for `errorist.autoload` detected.",
-                          "Please supply either: TRUE or FALSE.")
-
-  } else if (autoload_config == TRUE) {
+  if (!identical(autoload, TRUE) && !identical(autoload, FALSE)) {
+    packageStartupMessage("The `errorist.autoload` option must be `TRUE` or `FALSE`.")
+  } else if (autoload && is_interactive) {
     enable_errorist()
+  } else if (autoload) {
+    packageStartupMessage(
+      "Warnings and errors are not searched in a script.\n",
+      "Call `enable_errorist()` to do so anyway."
+    )
   }
-
-  invisible()
 }
 
-.onUnload = function(libpath) {
-  disable_errorist()
+.onAttach <- function(libname, pkgname) {
+  autoload_errorist()
+}
 
-  invisible()
+.onDetach <- function(libpath) {
+  disable_errorist()
+}
+
+# The package may also be used without attaching it
+.onUnload <- function(libpath) {
+  disable_error_shim()
+  disable_warning_shim()
 }

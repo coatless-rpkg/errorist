@@ -8,6 +8,26 @@
 \description{
 Provides environment hooks that obtain errors and warnings which occur during the execution of code to automatically search for solutions.
 }
+\section{Options}{
+
+
+Set these with \code{\link[=options]{options()}} before you attach the package, for instance in your
+\code{.Rprofile}.
+\itemize{
+\item \code{errorist.error}: Where to search errors. This is a search function, such as
+\code{\link[searcher:search_google]{searcher::search_google()}}, or the name of a site, such as \code{"google"}. Defaults
+to Google.
+\item \code{errorist.warning}: Where to search warnings, in the same form.
+\item \code{errorist.autoload}: Whether to start searching as soon as the package is
+attached in an interactive session. Defaults to \code{TRUE}.
+\item \code{errorist.max_searches}: How many warnings to search at most for each call.
+Defaults to \code{3}.
+}
+
+The options of \link[searcher:searcher-package]{searcher::searcher-package} apply as well, for instance
+\code{searcher.launch_delay}.
+}
+
 \seealso{
 Useful links:
 \itemize{
@@ -19,6 +39,11 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: James Balamuta \email{balamut2@illinois.edu} (\href{https://orcid.org/0000-0003-2826-8458}{ORCID}) [copyright holder]
+
+Authors:
+\itemize{
+  \item James Balamuta \email{balamut2@illinois.edu} (\href{https://orcid.org/0000-0003-2826-8458}{ORCID}) [copyright holder]
+}
 
 }
 \keyword{internal}

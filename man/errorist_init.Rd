@@ -3,62 +3,58 @@
 \name{enable_errorist}
 \alias{enable_errorist}
 \alias{disable_errorist}
-\title{Enable or Disable Errorist's Automatic Search}
+\title{Turn the Automatic Search On or Off}
 \usage{
 enable_errorist(
-  error_search_func = getOption("errorist.warning", searcher::search_google),
+  error_search_func = getOption("errorist.error", searcher::search_google),
   warning_search_func = getOption("errorist.warning", searcher::search_google)
 )
 
 disable_errorist()
 }
 \arguments{
-\item{error_search_func, warning_search_func}{The search function from \code{\link[searcher:searcher]{searcher::searcher}} that should be called when
-an error or warning occurs. By default, searches are routed through
-\href{https://www.google.com/}{Google}.}
+\item{error_search_func, warning_search_func}{What to do with an error or a warning. This is a function that searches a
+site, such as \code{\link[searcher:search_google]{searcher::search_google()}}, or the name of a site, such as
+\code{"google"}. The sites are listed in \code{\link[searcher:search_site]{searcher::search_site()}}. The defaults
+come from the options \code{errorist.error} and \code{errorist.warning}. Without them,
+both are searched on \href{https://www.google.com/}{Google}.}
+}
+\value{
+\code{NULL}, invisibly. The functions are called for their side effects.
 }
 \description{
-Activates or disengages the automatic look up of error or warning codes in
-\emph{R}.
+Searches for errors and warnings in a web browser when they occur.
 }
 \details{
-The \code{enable_errorist()} is automatically called on package start to
-inject handlers for warnings and errors. When the package is unloaded,
-\code{disable_errorist()} is called to remove warnings and errors. If you
-wish to disable warnings or error individually, please use either
-\code{\link[=disable_error_shim]{disable_error_shim()}} or \code{\link[=disable_warning_shim]{disable_warning_shim()}}.
+In an interactive session, \code{enable_errorist()} is called when the package is
+attached. To prevent this, set the option \code{errorist.autoload} to \code{FALSE} first.
+
+\code{disable_errorist()} is called when the package is detached. It restores the
+settings from before.
+
+In a script, you have to call \code{enable_errorist()} yourself. The addresses to
+search are printed then instead of opened, and an error still stops the script.
 }
 \examples{
-
-### Default search engine is Google
-
-# Enable automatic search
-# NB: This is done automatically on package load.
+# Search errors and warnings on Google
 enable_errorist()
 
 # Some code ...
 
-# Disable automatic search
-# NB: This is done automatically on package unload via "detach()"
+# Stop searching
 disable_errorist()
 
-#### Custom search engines
-
-# Enable automatic search with custom search engines
-# NB: This is done automatically on package load.
-enable_errorist(error_search_func   = searcher::search_bing,
-                warning_search_func = searcher::search_duckduckgo)
+# Choose where to search, with a function or with the name of a site
+enable_errorist(
+  error_search_func = searcher::search_bing,
+  warning_search_func = "stackoverflow"
+)
 
 # Some code ...
 
-# Disable automatic search
-# NB: This is done automatically on package unload via "detach()"
 disable_errorist()
 }
 \seealso{
-\code{\link[=enable_error_shim]{enable_error_shim()}}, \code{\link[=enable_warning_shim]{enable_warning_shim()}},
-\code{\link[=disable_error_shim]{disable_error_shim()}}, \code{\link[=disable_warning_shim]{disable_warning_shim()}}
-}
-\author{
-James Joseph Balamuta
+\code{\link[=enable_error_shim]{enable_error_shim()}} and \code{\link[=enable_warning_shim]{enable_warning_shim()}} to search only errors or only
+warnings.
 }

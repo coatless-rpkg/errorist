@@ -7,6 +7,7 @@
 ^docs
 ^cran-comments\.md$
 ^README\.Rmd$
+^tests/testthat/_problems$
 ^CRAN-RELEASE$
 ^\.github$
 ^.*\.code-workspace$

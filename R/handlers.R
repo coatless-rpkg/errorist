@@ -1,268 +1,305 @@
-#' Enable or Disable Errorist's Automatic Search
+# What errorist changed, so that it can undo it. Each entry is `NULL` unless the
+# shim that made the change is enabled.
+errorist_state <- new.env(parent = emptyenv())
+
+# Name of the task callback
+warning_callback <- "ErroristWarningHandler"
+
+#' Turn the Automatic Search On or Off
 #'
-#' Activates or disengages the automatic look up of error or warning codes in
-#' _R_.
+#' Searches for errors and warnings in a web browser when they occur.
 #'
-#' @inheritParams enable_error_shim
+#' @param error_search_func,warning_search_func
+#'   What to do with an error or a warning. This is a function that searches a
+#'   site, such as [searcher::search_google()], or the name of a site, such as
+#'   `"google"`. The sites are listed in [searcher::search_site()]. The defaults
+#'   come from the options `errorist.error` and `errorist.warning`. Without them,
+#'   both are searched on [Google](https://www.google.com/).
+#'
+#' @return
+#' `NULL`, invisibly. The functions are called for their side effects.
 #'
 #' @details
-#' The `enable_errorist()` is automatically called on package start to
-#' inject handlers for warnings and errors. When the package is unloaded,
-#' `disable_errorist()` is called to remove warnings and errors. If you
-#' wish to disable warnings or error individually, please use either
-#' [disable_error_shim()] or [disable_warning_shim()].
+#' In an interactive session, `enable_errorist()` is called when the package is
+#' attached. To prevent this, set the option `errorist.autoload` to `FALSE` first.
 #'
-#' @seealso [enable_error_shim()], [enable_warning_shim()],
-#'          [disable_error_shim()], [disable_warning_shim()]
-#' @author James Joseph Balamuta
+#' `disable_errorist()` is called when the package is detached. It restores the
+#' settings from before.
+#'
+#' In a script, you have to call `enable_errorist()` yourself. The addresses to
+#' search are printed then instead of opened, and an error still stops the script.
+#'
+#' @seealso
+#' [enable_error_shim()] and [enable_warning_shim()] to search only errors or only
+#' warnings.
+#'
+#' @export
+#' @rdname errorist_init
 #' @examples
-#'
-#' ### Default search engine is Google
-#'
-#' # Enable automatic search
-#' # NB: This is done automatically on package load.
+#' # Search errors and warnings on Google
 #' enable_errorist()
 #'
 #' # Some code ...
 #'
-#' # Disable automatic search
-#' # NB: This is done automatically on package unload via "detach()"
+#' # Stop searching
 #' disable_errorist()
 #'
-#' #### Custom search engines
-#'
-#' # Enable automatic search with custom search engines
-#' # NB: This is done automatically on package load.
-#' enable_errorist(error_search_func   = searcher::search_bing,
-#'                 warning_search_func = searcher::search_duckduckgo)
+#' # Choose where to search, with a function or with the name of a site
+#' enable_errorist(
+#'   error_search_func = searcher::search_bing,
+#'   warning_search_func = "stackoverflow"
+#' )
 #'
 #' # Some code ...
 #'
-#' # Disable automatic search
-#' # NB: This is done automatically on package unload via "detach()"
 #' disable_errorist()
-#' @export
-#' @rdname errorist_init
-enable_errorist = function(
-    error_search_func = getOption("errorist.warning", searcher::search_google),
-    warning_search_func = getOption("errorist.warning", searcher::search_google))
-{
-  packageStartupMessage(
-    "Warnings and errors will automatically trigger a web search."
-  )
+enable_errorist <- function(
+    error_search_func = getOption("errorist.error", searcher::search_google),
+    warning_search_func = getOption("errorist.warning", searcher::search_google)) {
+  # Look at both before changing anything
+  error_search_func <- as_search_function(error_search_func, "error_search_func")
+  warning_search_func <- as_search_function(warning_search_func, "warning_search_func")
 
   enable_error_shim(error_search_func)
   enable_warning_shim(warning_search_func)
+
+  packageStartupMessage(
+    "Warnings and errors will automatically trigger a web search."
+  )
+  invisible()
 }
 
 #' @export
 #' @rdname errorist_init
-disable_errorist = function() {
-  packageStartupMessage("Warnings and errors are no longer automatically searched.")
+disable_errorist <- function() {
   disable_error_shim()
   disable_warning_shim()
+
+  packageStartupMessage("Warnings and errors are no longer automatically searched.")
+  invisible()
 }
 
-
-warning_msg_format = function(x = warnings()) {
-  # Retrieve the error message
-  warning_messages = names(x)
-  # Retrieve the call location for the error
-  # E.g. fun(1, 2) : this is a warning
-  warning_calls = as.character(x)
-
-  # Set default sep value
-  sep_val = ": "
-
-  # Build a traditional warning string
-  combined_warning = paste(warning_calls, warning_messages, sep = sep_val)
-
-  # Format string by removing instances of NULL
-  missing_call = which(warning_calls == "NULL")
-  if (length(missing_call)) {
-    # Compute number of characters to drop
-    call_drop = nchar(paste0("NULL", sep_val)) + 1L
-
-    # Remove NULL in string.
-    combined_warning[missing_call] =
-      substr(combined_warning[missing_call],
-             call_drop,
-             nchar(combined_warning[missing_call]))
-  }
-
-  # Determine number of warnings
-  n = length(combined_warning)
-
-  # Ensure a localized warning is given.
-  translated_warning_prefix = ngettext(n, "Warning message:\n", "Warning messages:\n")
-
-  # Return fixed warning string
-  paste0(translated_warning_prefix, combined_warning)
-}
-
-
-warning_handler = function(search_func =
-                             getOption("errorist.warning", searcher::search_google)) {
-  # Write trigger as a closure with the required four inputs
-  #
-  # @param expression the S-language expression for the top-level task.
-  # @param value      the result of evaluating the expression for top-level task.
-  # @param status     a logical value indicating whether the evaluation was
-  #                   successful. In the future, this may be used to indicate
-  #                   whether the handler has been called in the case of an
-  #                   error or not.
-  # @param visible    whether the output from the task was printed or not.
-  # @details
-  # see https://developer.r-project.org/TaskHandlers.pdf
-  function(expr, value, ok, visible) {
-    # Determines if a warning was triggered
-    last_warning_value = warnings()
-
-    if (!is.null(last_warning_value) && length(last_warning_value)) {
-      warning_contents = warning_msg_format(last_warning_value)
-    } else {
-      warning_contents = NA
-    }
-
-    # Trigger search with added protections since this caller is repeatedly
-    # called regardless if a new warning is detected.
-    if (!is.na(warning_contents) &&
-        (is.na(.errorist_env$captured_last_search_warning) ||
-        .errorist_env$captured_last_search_warning != warning_contents)
-        ) {
-      for (warning_msg in warning_contents) {
-        search_func(warning_msg)
-      }
-    }
-
-    # Update last warning
-    .errorist_env$captured_last_search_warning = warning_contents
-    invisible(TRUE)
-  }
-}
-
-#' Enable and Disable Warning or Error Capture
+#' Search Only Errors or Only Warnings
 #'
-#' Add or remove a listener to top-level task callbacks that checks for
-#' whether a new warning or error occurs and then triggers a search browser.
+#' Turns the automatic search on or off for errors or for warnings.
 #'
-#' @param error_search_func,warning_search_func
-#'        The search function from [`searcher::searcher`] that should be called when
-#'        an error or warning occurs. By default, searches are routed through
-#'        [Google](https://www.google.com/).
+#' @inheritParams enable_errorist
+#' @inherit enable_errorist return
 #'
-#' @details
-#' By default, both [enable_warning_shim()] and [enable_error_shim()] functions
-#' are automatically triggered when the `errorist` package is loaded.
+#' @section Errors:
+#' _R_ calls the function in the `error` option when an error reaches the top
+#' level, so errors that are caught, for instance by [try()], are not searched.
+#' `enable_error_shim()` sets this option. `disable_error_shim()` restores the
+#' function that was there before, unless something else has changed it since.
 #'
-#' @section Error Shim:
+#' @section Warnings:
+#' `enable_warning_shim()` adds a function that _R_ runs behind each top-level call,
+#' using [addTaskCallback()]. It searches the warnings that the call left behind:
 #'
-#' The error shim uses _R_'s default handler for errors set by specifying
-#' a function for `error` in `options()`.
+#' - Each distinct warning is searched once.
+#' - At most three warnings are searched for each call, so that a loop with many
+#'   warnings does not fill your browser with tabs. The option
+#'   `errorist.max_searches` changes this number.
+#' - Warnings from before are not searched. _R_ keeps them until another call gives
+#'   warnings, so if the next warnings are exactly the same, errorist cannot tell that
+#'   they are new.
+#' - If a call fails, its warnings are searched behind the next call that does not.
 #'
-#' @section Warning Shim:
+#' _R_ only keeps warnings for later if the option `warn` is `0`, which is its
+#' default. If it is `1`, `enable_warning_shim()` sets it to `0`, and
+#' `disable_warning_shim()` sets it back. Other values are left alone, since they
+#' ignore warnings or turn them into errors.
 #'
-#' For the warning shim, a top-level task callback added to the environment
-#' via [base::addTaskCallback()]. This causes the warning handler to fire
-#' each time a new function call occurs in _R_ regardless of whether it
-#' triggers an error.
+#' @seealso
+#' [enable_errorist()] to search both errors and warnings.
 #'
-#' @seealso [base::addTaskCallback()]
-#' @author James Joseph Balamuta
+#' @export
+#' @rdname shims
 #' @examples
-#'
-#'
-#' # Default setup
-#' enable_warning_shim()
-#'
-#' # Some code ...
-#'
-#' # Remove the shim
-#' disable_warning_shim()
-#'
-#' # Specify a search function
-#' enable_warning_shim(warning_search_func = searcher::search_google)
-#'
-#' # Some code ...
-#'
-#' # Remove the shim
-#' disable_warning_shim()
-#' @rdname shims
-#' @export
-enable_warning_shim = function(warning_search_func =
-                                 getOption("errorist.warning", searcher::search_google)) {
-  disable_warning_shim()
-
-  # No warning messages yet (we hope!)
-  .errorist_env$captured_last_search_warning = NA
-
-  # Restore to default setting to ensure `last.warning` is created.
-  warn_level = getOption("warn", 0)
-  if (warn_level != 0) {
-    options("warn" = 0)
-  }
-
-  # Automatically call the warning_handler after each R function is run
-  handler = addTaskCallback(warning_handler(warning_search_func),
-                            name = "ErroristWarningHandler")
-
-}
-
-#' @rdname shims
-#' @export
-disable_warning_shim = function() {
-  # Reset the warning
-  .errorist_env$captured_last_search_warning = NULL
-
-  # Restore original warning level
-  options("warn" = .errorist_env$warn_level)
-
-  # Remove handler
-  removed_handler = removeTaskCallback("ErroristWarningHandler")
-}
-
-#' @importFrom searcher search_google
-#' @rdname shims
-#' @export
-#' @examples
-#'
-#' # Enable only the error shim
+#' # Search only errors
 #' enable_error_shim()
 #'
 #' # Some code ...
 #'
-#' # Remove the shim
 #' disable_error_shim()
 #'
-#' # Specify a search function
-#' enable_error_shim(error_search_func = searcher::search_google)
+#' # Search only warnings, and do so on Stack Overflow
+#' enable_warning_shim(searcher::search_stackoverflow)
 #'
 #' # Some code ...
 #'
-#' # Remove the shim
-#' disable_error_shim()
-enable_error_shim = function(error_search_func =
-                               getOption("errorist.error", searcher::search_google)) {
-  # Remove the shim if it exists...
+#' disable_warning_shim()
+enable_error_shim <- function(
+    error_search_func = getOption("errorist.error", searcher::search_google)) {
+  search <- as_search_function(error_search_func, "error_search_func")
   disable_error_shim()
 
-  # Errorist
-  op.errorist = list(error = error_search_func)
-
-  # Set options
-  options(op.errorist)
+  errorist_state$old_error <- options(error = error_handler(search))
+  errorist_state$new_error <- getOption("error")
+  invisible()
 }
 
 #' @rdname shims
 #' @export
-disable_error_shim = function() {
-
-  # Restore options
-  if ("error" %in% names(.errorist_env$op)) {
-    options(.errorist_env$op)
-  } else {
-    # Ensure error is nullified.
-    options(error = NULL)
+disable_error_shim <- function() {
+  # Something else may have replaced the handler since, which is not ours to undo
+  if (!is.null(errorist_state$old_error) &&
+      identical(getOption("error"), errorist_state$new_error)) {
+    options(errorist_state$old_error)
   }
 
+  errorist_state$old_error <- NULL
+  errorist_state$new_error <- NULL
+  invisible()
+}
+
+#' @rdname shims
+#' @export
+enable_warning_shim <- function(
+    warning_search_func = getOption("errorist.warning", searcher::search_google)) {
+  search <- as_search_function(warning_search_func, "warning_search_func")
+  disable_warning_shim()
+
+  if (identical(as.integer(getOption("warn")), 1L)) {
+    errorist_state$old_warn <- options(warn = 0L)
+  }
+
+  addTaskCallback(warning_handler(search), name = warning_callback)
+  invisible()
+}
+
+#' @rdname shims
+#' @export
+disable_warning_shim <- function() {
+  removeTaskCallback(warning_callback)
+
+  if (!is.null(errorist_state$old_warn) && identical(getOption("warn"), 0L)) {
+    options(errorist_state$old_warn)
+  }
+
+  errorist_state$old_warn <- NULL
+  invisible()
+}
+
+as_search_function <- function(search, what) {
+  if (is.character(search)) {
+    search <- searcher::searcher(search)
+  }
+
+  if (!is.function(search)) {
+    stop(
+      "`", what, "` must be a function, such as `searcher::search_google`, ",
+      "or the name of a site.",
+      call. = FALSE
+    )
+  }
+  search
+}
+
+#' Create a Function for the `error` Option
+#'
+#' @param search Function that searches the last error if it is called without
+#'               arguments.
+#'
+#' @noRd
+error_handler <- function(search) {
+  function() {
+    run_search(search)
+
+    # R does not stop a script at an error if there is a handler, so do it here. This
+    # includes the few errors that R survives, such as one in a finalizer.
+    if (!interactive()) {
+      quit("no", status = 1L, runLast = FALSE)
+    }
+  }
+}
+
+#' Create a Task Callback that Searches New Warnings
+#'
+#' @param search Function that searches the text that it is called with.
+#'
+#' @return
+#' A function with the arguments that [addTaskCallback()] describes. It returns
+#' `TRUE`, which keeps the callback in place.
+#'
+#' @noRd
+warning_handler <- function(search) {
+  # R keeps the warnings of a call until another call gives warnings, so these are
+  # from before
+  old <- warning_queries()
+  searched <- character()
+
+  function(expr, value, ok, visible) {
+    queries <- warning_queries()
+
+    if (!identical(queries, old)) {
+      old <<- NULL
+      new <- setdiff(queries, searched)
+      searched <<- c(searched, new)
+
+      # `library(errorist)` often warns about the version of R that built errorist
+      about_errorist <- grepl(sQuote("errorist"), new, fixed = TRUE)
+      search_warnings(new[!about_errorist], search)
+    }
+    TRUE
+  }
+}
+
+#' Get the Text to Search for Each Warning
+#'
+#' @param x Warnings, as returned by [warnings()].
+#'
+#' @return
+#' The warnings as _R_ prints them, but each on one line and without bullets.
+#'
+#' @noRd
+warning_queries <- function(x = warnings()) {
+  if (length(x) == 0L) {
+    return(character())
+  }
+
+  # Use the translations of R itself, since the message is translated as well
+  title <- ngettext(1L, "Warning message:", "Warning messages:", domain = "R")
+  calls <- vapply(unclass(x), function(call) {
+    if (is.null(call)) {
+      return("")
+    }
+    call <- deparse(call, width.cutoff = 60L, nlines = 1L)[[1L]]
+    gettextf("In %s :", call, domain = "R")
+  }, character(1))
+
+  # Most functions of R stop at text that is not valid, such as text from a file with
+  # another encoding, so write out its bytes
+  messages <- iconv(enc2utf8(names(x)), "UTF-8", "UTF-8", sub = "byte")
+  messages <- gsub("\n\\s*[!*\u2022\u2139\u2192\u2714\u2716]\\s+", " ", messages)
+  unname(trimws(gsub("\\s+", " ", paste(title, calls, messages))))
+}
+
+search_warnings <- function(queries, search) {
+  limit <- getOption("errorist.max_searches")
+  if (!is.numeric(limit) || length(limit) != 1L || is.na(limit) || limit < 0) {
+    limit <- 3
+  }
+  limit <- floor(limit)
+
+  for (query in queries[seq_len(min(limit, length(queries)))]) {
+    run_search(search, query)
+  }
+
+  skipped <- length(queries) - limit
+  if (skipped > 0) {
+    message(
+      skipped, ngettext(skipped, " more warning was", " more warnings were"),
+      " not searched. The `errorist.max_searches` option sets the limit."
+    )
+  }
+}
+
+# A search that fails should not add to the problems that R is reporting
+run_search <- function(search, ...) {
+  tryCatch(
+    suppressWarnings(search(...)),
+    error = function(e) message("errorist could not search: ", conditionMessage(e))
+  )
+  invisible()
 }
