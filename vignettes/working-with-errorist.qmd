@@ -1,0 +1,175 @@
+---
+title: "Workflow while using the errorist package"
+author: "James Joseph Balamuta"
+vignette: >
+  %\VignetteIndexEntry{Workflow while using the errorist package}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: '#>'
+---
+
+{{< include includes/_figures.qmd >}}
+
+errorist searches for errors and warnings in your web browser when they occur. It is
+made for people who are learning _R_, and it stays out of the way: you attach the
+package, and then you work as usual.
+
+```{r}
+#| echo: false
+figure("hero")
+```
+
+## Start and stop
+
+In an interactive session, the search starts when you attach the package:
+
+```r
+library(errorist)
+#> Warnings and errors will automatically trigger a web search.
+```
+
+To stop it, detach the package or call `disable_errorist()`. Both restore the settings
+from before.
+
+```r
+detach("package:errorist")
+#> Warnings and errors are no longer automatically searched.
+```
+
+`enable_errorist()` starts it again. In a script, you always have to call it yourself,
+and it prints the URLs instead of opening them. This page is a script as well:
+
+```{r}
+library(errorist)
+```
+
+## Errors
+
+Every error that reaches the console is searched. For instance, this function does not
+exist:
+
+```r
+f()
+#> Error in f() : could not find function "f"
+#> Searching query in a web browser ...
+```
+
+Errors that your code handles, for instance with `try()` or `tryCatch()`, are not
+searched.
+
+## Warnings
+
+Warnings are searched when the whole call is done. A single call can cause a lot of
+them, and many are the same. Therefore, errorist searches each warning only once, and
+at most three for each call:
+
+```{r}
+#| echo: false
+figure("warnings")
+```
+
+Take this function, which gives four warnings:
+
+```r
+many_warnings <- function() {
+  warning("First warning")
+  warning("Second warning")
+  warning("Random warning")
+  warning("Random warning")
+}
+
+many_warnings()
+#> Warning messages:
+#> 1: In many_warnings() : First warning
+#> 2: In many_warnings() : Second warning
+#> 3: In many_warnings() : Random warning
+#> 4: In many_warnings() : Random warning
+#> Searching query in a web browser ...
+#> Searching query in a web browser ...
+#> Searching query in a web browser ...
+```
+
+Only three of them are different, so errorist opens three tabs. If you call the
+function again, nothing happens, since you have seen the results already.
+
+To change the limit, set an option:
+
+```r
+options(errorist.max_searches = 1)
+```
+
+Warnings from before you attached errorist are not searched. To look one up, pass its
+text to a search function yourself:
+
+```r
+searcher::search_google(names(warnings())[1])
+```
+
+## Choose where to search
+
+errorist uses the search functions of the
+[searcher](https://r-pkg.thecoatlessprofessor.com/searcher/) package. By default, it
+searches on Google. Pass another function, or the name of a site, to change this:
+
+```r
+enable_errorist(
+  error_search_func = searcher::ask_claude,
+  warning_search_func = "stackoverflow"
+)
+```
+
+You can use any function that takes the text to search for as its first argument. An
+error handler is called without arguments, so its default must be the last error, as in
+all functions of searcher:
+
+```r
+log_error <- function(query = geterrmessage()) {
+  cat(query, file = "errors.log", append = TRUE)
+}
+
+enable_errorist(error_search_func = log_error)
+```
+
+To search only for errors or only for warnings, use `enable_error_shim()` or
+`enable_warning_shim()`.
+
+An error message can contain names of files, names of variables, or data, and all of it
+goes to the site. Don't use errorist while you work on something confidential.
+
+## Set your defaults
+
+Set the options in the file `.Rprofile`, which _R_ runs when it starts. You can open it
+with `file.edit("~/.Rprofile")`. This example also attaches errorist in each
+interactive session:
+
+```r
+options(
+  errorist.error = "stackoverflow",
+  errorist.warning = "google"
+)
+
+if (interactive()) {
+  suppressMessages(require(errorist))
+}
+```
+
+To attach the package without starting the search, set the option `errorist.autoload` to
+`FALSE`.
+
+## How it works
+
+errorist does not change how _R_ handles errors and warnings. It only asks to be called:
+
+```{r}
+#| echo: false
+figure("hooks")
+```
+
+- For errors, it sets the `error` option. If you already have a handler there, such as
+  `recover`, errorist replaces it until you stop the search.
+- For warnings, it adds a task callback, which _R_ runs after each call at the top
+  level. _R_ only keeps warnings for later if the option `warn` is `0`, which is its
+  default, so errorist changes a `1` to a `0`.

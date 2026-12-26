@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.5 763 231" width="763" height="231" role="img" aria-labelledby="t d">
+<title id="t">How errorist notices errors and warnings</title>
+<desc id="d">An error that reaches the top level calls the function in the error option of R, which searches it with the function in the errorist.error option. A warning is kept by R until the call is done, when a task callback searches it with the function in the errorist.warning option.</desc>
+<style>
+text{font:14px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.h{font-weight:600}
+.m{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.p{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.f-ink{fill:#E8EEF3}
+.f-muted{fill:#A9B8C6}
+.f-card{fill:#1B2A3B}
+.f-red{fill:#FCA5A0}
+.f-amber{fill:#FBD38D}
+.s-muted{stroke:#A9B8C6}
+.s-line{stroke:#41546A}
+</style>
+<text class="h f-ink" x="0" y="14">Your code</text>
+<text class="h f-ink" x="268" y="14">R calls errorist</text>
+<text class="h f-ink" x="536" y="14">errorist searches</text>
+<rect class="f-card s-line" x="0" y="28" width="224" height="92" rx="8"/>
+<text class="m f-red" x="16" y="58">stop("no data")</text>
+<text class="f-muted" x="16" y="82">An error that your code</text>
+<text class="f-muted" x="16" y="102">does not handle</text>
+<path class="p s-muted" d="M231 74 L261 74 M256 69 L261 74 L256 79" stroke-width="1.5"/>
+<rect class="f-card s-line" x="268" y="28" width="224" height="92" rx="8"/>
+<text class="m f-ink" x="284" y="58">options(error = )</text>
+<text class="f-muted" x="284" y="82">As soon as the error</text>
+<text class="f-muted" x="284" y="102">reaches the top level</text>
+<path class="p s-muted" d="M499 74 L529 74 M524 69 L529 74 L524 79" stroke-width="1.5"/>
+<rect class="f-card s-line" x="536" y="28" width="224" height="92" rx="8"/>
+<text class="m f-ink" x="552" y="58">errorist.error</text>
+<text class="f-muted" x="552" y="82">The site in this option,</text>
+<text class="f-muted" x="552" y="102">or Google</text>
+<rect class="f-card s-line" x="0" y="136" width="224" height="92" rx="8"/>
+<text class="m f-amber" x="16" y="166">warning("old data")</text>
+<text class="f-muted" x="16" y="190">Any warning that R</text>
+<text class="f-muted" x="16" y="210">prints after the call</text>
+<path class="p s-muted" d="M231 182 L261 182 M256 177 L261 182 L256 187" stroke-width="1.5"/>
+<rect class="f-card s-line" x="268" y="136" width="224" height="92" rx="8"/>
+<text class="m f-ink" x="284" y="166">addTaskCallback()</text>
+<text class="f-muted" x="284" y="190">After each call that you</text>
+<text class="f-muted" x="284" y="210">make at the top level</text>
+<path class="p s-muted" d="M499 182 L529 182 M524 177 L529 182 L524 187" stroke-width="1.5"/>
+<rect class="f-card s-line" x="536" y="136" width="224" height="92" rx="8"/>
+<text class="m f-ink" x="552" y="166">errorist.warning</text>
+<text class="f-muted" x="552" y="190">The site in this option,</text>
+<text class="f-muted" x="552" y="210">or Google</text>
+</svg>

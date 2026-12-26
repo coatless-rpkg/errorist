@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.5 763 191" width="763" height="191" role="img" aria-labelledby="t d">
+<title id="t">errorist searches each error in your web browser</title>
+<desc id="d">After library(errorist), an error in the R console opens a web browser with the search results for that error, without a call to a search function.</desc>
+<style>
+text{font:14px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.h{font-weight:600}
+.m{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.p{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.f-none{fill:none}
+.f-ink{fill:#15283D}
+.f-muted{fill:#526475}
+.f-card{fill:#F3F6F6}
+.f-paper{fill:#FFFFFF}
+.f-bar{fill:#D3DCE3}
+.f-green{fill:#0B6B50}
+.f-red{fill:#B42318}
+.f-amber{fill:#8A4B08}
+.f-amber_soft{fill:#FCE9C4}
+.f-rim{fill:#15283D}
+.f-signal{fill:#20C997}
+.f-sign{fill:#DB3F34}
+.f-cream{fill:#FFF7EC}
+.s-muted{stroke:#526475}
+.s-line{stroke:#D3DCE3}
+.s-rim{stroke:#15283D}
+.s-cream{stroke:#FFF7EC}
+.s-collar{stroke:#FFB52E}
+</style>
+<text class="h f-ink" x="0" y="14">You work in R</text>
+<rect class="f-card s-line" x="0" y="28" width="252" height="160" rx="8"/>
+<text class="m" x="18" y="80"><tspan class="f-muted">&gt; </tspan><tspan class="f-green">library</tspan><tspan class="f-ink">(errorist)</tspan></text>
+<text class="m" x="18" y="120"><tspan class="f-muted">&gt; </tspan><tspan class="f-ink">mean(y)</tspan></text>
+<text class="m f-red" x="18" y="144">Error: object 'y' not found</text>
+<path class="p s-muted" d="M260 108 H274" stroke-width="1.5"/>
+<path class="p s-collar" d="M320.0 126.0 L328.5 134.5" stroke-width="6"/>
+<path class="p s-rim" d="M328.5 134.5 L332.1 138.1" stroke-width="9.9"/>
+<path class="f-rim" d="M313.5 80.3 L329.7 96.5 L329.7 119.5 L313.5 135.7 L290.5 135.7 L274.3 119.5 L274.3 96.5 L290.5 80.3 Z"/>
+<path class="f-cream" d="M312.2 83.3 L326.7 97.8 L326.7 118.2 L312.2 132.7 L291.8 132.7 L277.3 118.2 L277.3 97.8 L291.8 83.3 Z"/>
+<path class="f-sign" d="M311.4 85.3 L324.7 98.6 L324.7 117.4 L311.4 130.7 L292.6 130.7 L279.3 117.4 L279.3 98.6 L292.6 85.3 Z"/>
+<path class="p s-cream" d="M310.9 99.1 L293.1 116.9 M310.9 116.9 L293.1 99.1" stroke-width="6.9"/>
+<path class="p s-muted" d="M330 108 L344 108 M339 103 L344 108 L339 113" stroke-width="1.5"/>
+<text class="h f-ink" x="352" y="14">The search opens by itself</text>
+<rect class="f-paper s-line" x="352" y="28" width="408" height="160" rx="8"/>
+<path class="p s-line" d="M352 58 H760" stroke-width="1"/>
+<circle class="f-bar" cx="370" cy="43" r="3.5"/>
+<circle class="f-bar" cx="382" cy="43" r="3.5"/>
+<circle class="f-bar" cx="394" cy="43" r="3.5"/>
+<text class="m f-muted" x="412" y="47.5">google.com/search?q=Error%3A%20object%20...</text>
+<rect class="f-paper s-line" x="364" y="70" width="384" height="36" rx="18"/>
+<circle class="f-none s-muted" cx="383" cy="87" r="4.5" stroke-width="1.5"/>
+<path class="p s-muted" d="M386.5 90.5 L390 94" stroke-width="1.5"/>
+<text class="m f-ink" x="402" y="92.5" textLength="210.6">Error: object 'y' not found</text>
+<rect class="f-amber_soft" x="618.6" y="76.5" width="113.4" height="25" rx="4"/>
+<text class="m f-amber" x="624.6" y="92.5" textLength="101.4">r programming</text>
+<rect class="f-signal" x="382" y="122" width="204" height="7" rx="3.5"/>
+<rect class="f-bar" x="382" y="136" width="340" height="5" rx="2.5"/>
+<rect class="f-signal" x="382" y="156" width="153" height="7" rx="3.5"/>
+<rect class="f-bar" x="382" y="170" width="306" height="5" rx="2.5"/>
+</svg>

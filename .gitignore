@@ -7,4 +7,6 @@ inst/doc
 CRAN-RELEASE
 docs
 CRAN-SUBMISSION
+.quarto/
+*_files
 tests/testthat/_problems

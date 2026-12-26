@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.5 763 183" width="763" height="183" role="img" aria-labelledby="t d">
+<title id="t">Which warnings errorist searches</title>
+<desc id="d">Four calls and their warnings. A new warning is searched, the same warning in a later call is not, and of ten different warnings in one call, only the first three are searched.</desc>
+<style>
+text{font:14px system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.h{font-weight:600}
+.m{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.p{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.f-none{fill:none}
+.f-ink{fill:#15283D}
+.f-muted{fill:#526475}
+.f-green{fill:#0B6B50}
+.s-muted{stroke:#526475}
+.s-line{stroke:#D3DCE3}
+</style>
+<text class="h f-ink" x="0" y="14">Your code</text>
+<text class="h f-ink" x="276" y="14">Its warnings</text>
+<text class="h f-ink" x="536" y="14">What errorist does</text>
+<path class="p s-line" d="M0 28 H760" stroke-width="1"/>
+<text class="m f-ink" x="0" y="52">as.integer("a")</text>
+<circle class="f-green" cx="282" cy="47" r="6"/>
+<text class="f-muted" x="298" y="52">NAs introduced by coercion</text>
+<text class="f-ink" x="536" y="52">Searches it</text>
+<path class="p s-line" d="M0 66 H760" stroke-width="1"/>
+<text class="m f-ink" x="0" y="90">as.integer("b")</text>
+<circle class="f-none s-muted" cx="282" cy="85" r="5.2" stroke-width="1.5"/>
+<text class="f-muted" x="298" y="90">NAs introduced by coercion</text>
+<text class="f-ink" x="536" y="90">Skips it the second time</text>
+<path class="p s-line" d="M0 104 H760" stroke-width="1"/>
+<text class="m f-ink" x="0" y="128">sqrt(-1)</text>
+<circle class="f-green" cx="282" cy="123" r="6"/>
+<text class="f-muted" x="298" y="128">NaNs produced</text>
+<text class="f-ink" x="536" y="128">Searches it</text>
+<path class="p s-line" d="M0 142 H760" stroke-width="1"/>
+<text class="m f-ink" x="0" y="166">for (i in 1:10) warning(i)</text>
+<circle class="f-green" cx="282" cy="161" r="6"/>
+<circle class="f-green" cx="302" cy="161" r="6"/>
+<circle class="f-green" cx="322" cy="161" r="6"/>
+<circle class="f-none s-muted" cx="342" cy="161" r="5.2" stroke-width="1.5"/>
+<circle class="f-none s-muted" cx="362" cy="161" r="5.2" stroke-width="1.5"/>
+<circle class="f-none s-muted" cx="382" cy="161" r="5.2" stroke-width="1.5"/>
+<circle class="f-none s-muted" cx="402" cy="161" r="5.2" stroke-width="1.5"/>
+<circle class="f-none s-muted" cx="422" cy="161" r="5.2" stroke-width="1.5"/>
+<circle class="f-none s-muted" cx="442" cy="161" r="5.2" stroke-width="1.5"/>
+<circle class="f-none s-muted" cx="462" cy="161" r="5.2" stroke-width="1.5"/>
+<text class="f-ink" x="536" y="166">Searches the first three</text>
+</svg>

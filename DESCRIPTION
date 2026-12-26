@@ -16,13 +16,15 @@ Depends: R (>= 3.3.0)
 Imports: searcher (>= 0.1.0)
 Suggests:
     knitr,
-    rmarkdown,
+    quarto,
     testthat (>= 3.1.5),
     withr
 License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-VignetteBuilder: knitr
+VignetteBuilder: quarto
+SystemRequirements: Quarto command line tools
+    (https://github.com/quarto-dev/quarto-cli).
 Remotes: coatless-rpkg/searcher
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

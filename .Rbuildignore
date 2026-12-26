@@ -1,12 +1,10 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^inst/README\.Rmd$
-^README-.*\.png$
-^\.travis\.yml$
 ^codecov\.yml$
-^docs
 ^cran-comments\.md$
-^README\.Rmd$
+^README\.qmd$
+^vignettes/\.quarto$
+^vignettes/.*_files$
 ^tests/testthat/_problems$
 ^CRAN-RELEASE$
 ^\.github$

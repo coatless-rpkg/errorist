@@ -1,0 +1,28 @@
+```{=html}
+<style>
+/* The website sets data-bs-theme. Elsewhere, the page is always light. In the dark mode,
+   pkgdown inverts the colors of images, which these figures don't need. */
+.sr-fig{margin:1.5rem 0;overflow-x:auto}
+.sr-fig img{display:block;width:100%;min-width:600px;max-width:763px;height:auto;margin:0;padding:0;border:0;background:none}
+.sr-fig .sr-dark,[data-bs-theme=dark] .sr-fig .sr-light{display:none}
+[data-bs-theme=dark] .sr-fig .sr-dark{display:block;filter:none}
+</style>
+```
+
+```{r}
+#| include: false
+
+# Show a figure from man/figures in its light and its dark version. The text for screen
+# readers is the description in the file.
+figure <- function(name) {
+  files <- sprintf("../man/figures/%s-%s.svg", name, c("light", "dark"))
+  description <- grep("<desc", readLines(files[[1]], encoding = "UTF-8"), value = TRUE)
+  alt <- gsub("\"", "&quot;", gsub("<[^>]+>", "", trimws(description)))
+
+  knitr::raw_html(c(
+    "<div class=\"sr-fig\">",
+    sprintf("<img class=\"sr-%s\" src=\"%s\" alt=\"%s\"/>", c("light", "dark"), files, alt),
+    "</div>"
+  ))
+}
+```
