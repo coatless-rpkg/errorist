@@ -1,3 +1,67 @@
+# errorist 0.2.0
+
+## Changes
+
+- `library(errorist)` only starts the automatic search in an interactive session.
+  Call `enable_errorist()` to use it in a script.
+
+- At most three warnings are searched for each call, so that a loop with many
+  warnings does not fill your browser with tabs. The new option
+  `errorist.max_searches` changes this number.
+
+- Each distinct warning is searched once.
+
+- errorist requires searcher 0.1.0, which finds the message of errors from the
+  tidyverse and other packages that use rlang or cli.
+
+## Features
+
+- All functions and options accept the name of a site instead of a search function,
+  such as `enable_errorist("stackoverflow")` or `options(errorist.error = "claude")`.
+
+## Fixes
+
+- A call with two or more warnings no longer stops the search for warnings with
+  the error `'length = 2' in coercion to 'logical(1)'` in R 4.3.0 and later.
+
+- An error stops a script again. Before, a script that attached errorist kept
+  running after an error and reported success.
+
+- The option `errorist.error` is no longer ignored. `enable_errorist()` used
+  `errorist.warning` for errors as well.
+
+- `disable_errorist()` only restores the options that errorist changed. Before, it
+  could reset all options, such as `digits` and `width`, to their values from when
+  the package was attached.
+
+- `disable_errorist()` keeps an `error` handler and a `warn` level that were set
+  while errorist was active.
+
+- errorist no longer changes the option `warn` if it is negative, or 2 or higher,
+  since these values ignore warnings or turn them into errors.
+
+- `detach("package:errorist")` ends the automatic search. Before, this needed
+  `unload = TRUE`.
+
+- Attaching errorist no longer searches a warning from before, or the warning that
+  errorist was built for a newer version of R.
+
+- The search for warnings no longer ends if a search fails, or if a warning contains
+  invalid text, for instance from a file with another encoding.
+
+- The first words of a warning, such as "Warning message:", are translated like the
+  rest of the message.
+
+## Documentation
+
+- errorist has a logo, which comes in a light and a dark version, each static and
+  animated.
+
+- The vignette and the README use Quarto and have annotated diagrams, in a light
+  and a dark version.
+
+- The website has a new design with a dark mode and a search.
+
 # errorist 0.1.3
 
 ## Fixes
