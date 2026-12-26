@@ -1,0 +1,78 @@
+// The colors come from the logo: navy (#15283D) and the red of the sign (#DB3F34).
+// Links are blue, since red text looks like an error. They are darker in the light
+// mode and lighter in the dark mode, so that they are easy to read.
+
+:root {
+  --bs-link-color: #1C4F8F;
+  --bs-link-color-rgb: 28, 79, 143;
+  --bs-link-hover-color: #12365F;
+  --bs-link-hover-color-rgb: 18, 54, 95;
+  --sr-heading: #15283D;
+  --sr-tint: rgba(219, 63, 52, 0.07);
+}
+
+[data-bs-theme="dark"] {
+  --bs-link-color: #A5CBFA;
+  --bs-link-color-rgb: 165, 203, 250;
+  --bs-link-hover-color: #CFE3FD;
+  --bs-link-hover-color-rgb: 207, 227, 253;
+  --sr-heading: #E8EEF3;
+  --sr-tint: rgba(219, 63, 52, 0.14);
+}
+
+h1, h2, h3 {
+  color: var(--sr-heading);
+}
+
+// pkgdown reserves space for a logo here, but the logo is in the README
+.page-header,
+.template-home .page-header {
+  min-height: 0;
+}
+
+.template-home .page-header {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+
+// The navbar is navy in both modes, so `_pkgdown.yml` gives it the dark theme
+.navbar {
+  --bs-navbar-color: rgba(243, 246, 246, 0.80);
+  --bs-navbar-hover-color: #ffffff;
+  --bs-navbar-active-color: #ffffff;
+  --bs-navbar-brand-color: #ffffff;
+  --bs-navbar-brand-hover-color: #ffffff;
+  background-color: #15283D !important;
+  border-bottom: 2px solid #DB3F34;
+}
+
+// The current page. The tint of pkgdown is dark in the light mode, so it would not show
+// on navy.
+.navbar .nav-item.active .nav-link {
+  background: rgba(243, 246, 246, 0.14);
+  color: #ffffff;
+}
+
+.navbar .nav-text,
+.navbar #dropdown-lightswitch {
+  color: #F3F6F6 !important;
+}
+
+blockquote {
+  // Next to the logo, not behind it
+  display: flow-root;
+  border-left: 0.25rem solid #DB3F34;
+  border-radius: 0 0.375rem 0.375rem 0;
+  background: var(--sr-tint);
+  padding: 0.75rem 1rem;
+  font-size: inherit;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+// Let the text of the README flow around the logo
+img.sr-logo {
+  margin: 0 0 1rem 1.5rem;
+}

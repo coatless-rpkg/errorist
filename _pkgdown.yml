@@ -1,27 +1,60 @@
 url: https://r-pkg.thecoatlessprofessor.com/errorist/
+
 template:
   bootstrap: 5
+  light-switch: true
+  bslib:
+    # The blue of the links, dark enough for white text. See pkgdown/extra.scss.
+    primary: "#1C4F8F"
+    border-radius: 0.5rem
+    btn-border-radius: 0.25rem
 
-reference:
-- subtitle: Autorun functions on Package Load and Unload
-  desc: >
-    Automatically enable or disable searching of errors and warning messages.
-  contents:
-  - enable_errorist
-  - disable_errorist
-- subtitle: Behavior Shims
-  desc: >
-    Individually turn on or off searching errors and warning messages.
-  contents:
-  - enable_warning_shim
-  - enable_error_shim
-  - disable_warning_shim
-  - disable_error_shim
+development:
+  mode: auto
+
+home:
+  title: "errorist: Automatically Search Errors or Warnings"
+  description: >
+    Searches for errors and warnings in a web browser when they occur in R.
+
+authors:
+  "James Balamuta":
+    href: https://blog.thecoatlessprofessor.com
 
 navbar:
+  type: dark
   structure:
-    left: [intro, reference, articles, tutorials, news, blog]
+    # The switch needs to be listed here, or pkgdown leaves it out
+    left:  [intro, reference, news, blog]
+    right: [search, github, lightswitch]
   components:
+    intro:
+      text: Get started
+      href: articles/working-with-errorist.html
     blog:
       text: Blog posts
       href: https://blog.thecoatlessprofessor.com/projects/errorist/
+
+reference:
+- title: Package
+  desc: What errorist does, and the options that change it.
+  contents:
+  - errorist-package
+
+- title: Errors and warnings
+  desc: Turn the automatic search on or off.
+  contents:
+  - enable_errorist
+
+- title: Only errors or only warnings
+  desc: Turn the automatic search on or off for one of them.
+  contents:
+  - enable_error_shim
+
+footer:
+  structure:
+    left: developed_by
+    right: [built_with, legal]
+  components:
+    legal: Distributed under GPL (>= 2) license.
+    built_with: Built with <a href="https://pkgdown.r-lib.org/">pkgdown</a>.

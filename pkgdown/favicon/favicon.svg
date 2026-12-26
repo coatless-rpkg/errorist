@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>errorist</title>
+<style>
+.rim{fill:#15283D} .line{fill:#FFF7EC} .sign{fill:#DB3F34}
+.collar{fill:none;stroke:#FFB52E} .cross{fill:none;stroke:#FFF7EC;stroke-linecap:round} .grip{fill:none;stroke:#15283D;stroke-linecap:round}
+@media (prefers-color-scheme: dark){.rim{fill:#86A0BA} .grip{stroke:#86A0BA}}
+</style>
+<path class="collar" stroke-width="6.4" d="M44.77 44.77 L49.72 49.72"/>
+<path class="grip" stroke-width="9.6" d="M52.27 52.27 L56.23 56.23"/>
+<path class="rim" d="M38.59 1.75 L53.85 17.01 L53.85 38.59 L38.59 53.85 L17.01 53.85 L1.75 38.59 L1.75 17.01 L17.01 1.75 Z"/>
+<path class="line" d="M37.29 4.89 L50.71 18.31 L50.71 37.29 L37.29 50.71 L18.31 50.71 L4.89 37.29 L4.89 18.31 L18.31 4.89 Z"/>
+<path class="sign" d="M36.53 6.74 L48.86 19.07 L48.86 36.53 L36.53 48.86 L19.07 48.86 L6.74 36.53 L6.74 19.07 L19.07 6.74 Z"/>
+<path class="cross" stroke-width="6.6" d="M19.2 19.2 L36.4 36.4 M36.4 19.2 L19.2 36.4"/>
+</svg>
